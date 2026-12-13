@@ -1,14 +1,5 @@
 import Image from 'next/image';
-import Link from 'next/link';
-import { Cormorant_Garamond, Manrope } from 'next/font/google';
 import type { HeroConfig } from '@/data/heroes';
-
-const manrope = Manrope({ subsets: ['latin', 'cyrillic'] });
-const cormorant = Cormorant_Garamond({
-  subsets: ['latin', 'cyrillic'],
-  weight: '300',
-  style: ['normal', 'italic'],
-});
 
 type PageHeroProps = {
   config: HeroConfig;
@@ -30,7 +21,7 @@ export default function PageHero({ config }: PageHeroProps) {
 
   return (
     <section
-      className={`${manrope.className} hero-section relative flex ${minHeightClassName} w-full items-end overflow-hidden bg-[#0e141d]`}
+      className={`hero-section relative flex ${minHeightClassName} w-full items-end overflow-hidden bg-[#0e141d]`}
     >
       <Image
         src={imageSrc}
@@ -51,18 +42,15 @@ export default function PageHero({ config }: PageHeroProps) {
           {eyebrow}
         </p>
 
-        <h1
-          className={`${cormorant.className} hero-item hero-delay-2 mt-5 max-w-5xl whitespace-pre-line text-4xl font-light leading-none sm:text-6xl lg:text-[88px]`}
-        >
-          {titleBeforeAccent}
-         <em className={`not-italic text-[#d0bea5] ${accentClassName}`}>
-  {titleAccent}
-        </em>
-          {titleAfterAccent}
-        </h1>
+       <h1 className="hero-item hero-delay-2 mt-5 max-w-5xl whitespace-pre-line font-cormorant text-4xl font-light leading-none sm:text-6xl lg:text-[72px]">
+  {titleBeforeAccent}
+  <em className={`italic text-[#d0bea5] ${accentClassName}`}>
+    {titleAccent}
+  </em>
+  {titleAfterAccent}
+</h1>
+
       </div>
-
-
     </section>
   );
 }
