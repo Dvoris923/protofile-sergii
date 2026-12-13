@@ -74,64 +74,6 @@ export default function Hero() {
         </span>
         <span className="h-14 w-px bg-[#eeeae5]/60" />
       </div>
-
-      <style jsx>{`
-        @keyframes fadeUp {
-          from {
-            opacity: 0;
-            transform: translateY(22px);
-          }
-          to {
-            opacity: 1;
-            transform: translateY(0);
-          }
-        }
-
-        @keyframes zoomInSoft {
-          from {
-            opacity: 0.75;
-            transform: scale(1.06);
-          }
-          to {
-            opacity: 1;
-            transform: scale(1);
-          }
-        }
-
-        .hero-bg {
-          animation: zoomInSoft 1.2s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-        }
-
-        .hero-item {
-          opacity: 0;
-          animation: fadeUp 0.85s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-        }
-
-        .hero-delay-1 {
-          animation-delay: 0.15s;
-        }
-
-        .hero-delay-2 {
-          animation-delay: 0.3s;
-        }
-
-        .hero-delay-3 {
-          animation-delay: 0.45s;
-        }
-
-        .hero-delay-4 {
-          animation-delay: 0.65s;
-        }
-
-        @media (prefers-reduced-motion: reduce) {
-          .hero-bg,
-          .hero-item {
-            animation: none;
-            opacity: 1;
-            transform: none;
-          }
-        }
-      `}</style>
     </section>
   );
 }

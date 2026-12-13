@@ -5,14 +5,22 @@ import { Meta } from '../layout/Meta';
 import { AppConfig } from '../utils/AppConfig';
 
 type BaseProps = {
+  title?: string;
+  description?: string;
+  canonical?: string;
   children: ReactNode;
 };
 
-const Base = ({ children }: BaseProps) => (
+const Base = ({
+  title = AppConfig.site_name,
+  description = AppConfig.description,
+  canonical,
+  children,
+}: BaseProps) => (
   <div className="text-gray-600 antialiased">
-    <Meta title={AppConfig.title} description={AppConfig.description} />
+    <Meta title={title} description={description} canonical={canonical} />
     <Header />
-    <main lang="uk">{children}</main>
+    <main>{children}</main>
     <Footer />
   </div>
 );

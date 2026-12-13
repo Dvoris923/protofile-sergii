@@ -1,12 +1,12 @@
-import Hero from '@/templates/Hero';
+import PageHero from '@/templates/PageHero';
 import { Base } from '../templates/Base';
-import { BookingForm } from '../templates/BookingForm';
-import ServicesSection from '../templates/ServicesSection';
+import { HERO_DATA } from '@/data/heroes';
+
 
 export default function HomePage() {
   return (
     <Base>
-      <Hero />
+      <PageHero config={HERO_DATA.home} />
     </Base>
   );
 }
