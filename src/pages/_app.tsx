@@ -10,16 +10,16 @@ const manrope = Manrope({
   display: 'swap',
 });
 
-const cormorantItalic = Cormorant_Garamond({
+const cormorant = Cormorant_Garamond({
   subsets: ['latin', 'cyrillic', 'cyrillic-ext'],
-  style: ['italic'],
+  style: ['normal', 'italic'],
   weight: ['300', '400', '500', '600', '700'],
   variable: '--font-cormorant',
   display: 'swap',
 });
 
 const MyApp = ({ Component, pageProps }: AppProps) => (
-  <main className={`${manrope.className} ${cormorantItalic.variable}`}>
+  <main className={`${manrope.className} ${cormorant.variable}`}>
     <Component {...pageProps} />
   </main>
 );
