@@ -1,78 +1,52 @@
-// components/Hero.tsx
-import Image from "next/image";
-import Link from "next/link";
-import { Cormorant_Garamond, Manrope } from "next/font/google";
+import Image from 'next/image';
+import type { HeroConfig } from '@/data/heroes';
 
-const manrope = Manrope({ subsets: ["latin", "cyrillic"] });
-const cormorant = Cormorant_Garamond({
-  subsets: ["latin", "cyrillic"],
-  weight: "300",
-  style: ["normal", "italic"],
-});
+type PageHeroProps = {
+  config: HeroConfig;
+};
 
-export default function Hero() {
+export function Hero({ config }: PageHeroProps) {
+  const {
+    imageSrc,
+    imageAlt,
+    imageClassName = 'object-cover object-[50%_25%] md:object-[50%_30%]',
+    overlayClassName = 'bg-gradient-to-b from-black/50 via-black/25 to-black/70',
+    minHeightClassName = 'min-h-[560px]',
+    eyebrow,
+    titleBeforeAccent,
+    titleAccent,
+    accentClassName = '',
+  } = config;
+
   return (
     <section
-      className={`${manrope.className} hero-section relative flex min-h-dvh w-full items-end overflow-hidden bg-[#0e141d]`}
+      className={`hero-section relative flex ${minHeightClassName} w-full items-end overflow-hidden bg-[#0e141d]`}
     >
       <Image
-        src="/Hero_img.webp"
-        alt="Гірський пейзаж"
+        src={imageSrc}
+        alt={imageAlt}
         fill
         priority
         sizes="100vw"
-        className="hero-bg object-cover"
+        className={`hero-bg ${imageClassName}`}
       />
 
       <div
         aria-hidden="true"
-        className="absolute inset-0 bg-gradient-to-b from-black/40 via-black/20 to-black/60"
+        className={`absolute inset-0 ${overlayClassName}`}
       />
 
-      <div className="relative z-10 w-full px-6 pb-12 pt-32 text-[#f6f3ef] md:px-10 md:pb-20">
+      <div className="relative z-10 w-full -translate-y-[30%] px-6 pb-12 pt-32 text-[#f6f3ef] md:px-10 md:pb-20">
         <p className="hero-item hero-delay-1 text-[11px] uppercase leading-[1.5] tracking-[0.35em] text-[#d0bea5]">
-          Фото &amp; Відео · Нововолинськ, Україна
+          {eyebrow}
         </p>
 
-        <h1
-          className={`${cormorant.className} hero-item hero-delay-2 mt-5 max-w-5xl text-5xl font-light leading-none sm:text-6xl lg:text-[88px]`}
-        >
-          Історії, які хочеться
-          <br />
-          <em className="text-[#d0bea5]">переглядати</em> знову
+        <h1 className="hero-item hero-delay-2 mt-5 max-w-6xl whitespace-pre-line font-cormorant text-6xl font-light leading-none sm:text-7xl lg:text-[80px]">
+          {titleBeforeAccent}
+          <em className={`italic text-[#d0bea5] ${accentClassName}  text-4xl font-light leading-none sm:text-3xl lg:text-5xl"`}>
+            {titleAccent}
+          </em>
         </h1>
-
-        <div className="hero-item hero-delay-3 mt-8 flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
-          <p className="max-w-md text-base leading-6 text-[#eeeae5]">
-            Фотографія та відео, що зберігають емоції, атмосферу й
-            найважливіші моменти життя.
-          </p>
-
-          <div className="flex flex-col gap-3 sm:flex-row">
-            <Link
-              href="/contacts"
-              className="border border-[#f6f3ef] bg-[#f6f3ef] px-7 py-[15px] text-center text-[11px] uppercase tracking-[0.22em] text-[#161616] transition-colors hover:bg-transparent hover:text-[#f6f3ef]"
-            >
-              Записатися на зйомку
-            </Link>
-            <Link
-              href="/portfolio"
-              className="border border-[#f6f3ef]/60 px-7 py-[15px] text-center text-[11px] uppercase tracking-[0.22em] text-[#f6f3ef] transition-colors hover:bg-[#f6f3ef] hover:text-[#161616]"
-            >
-              Переглянути портфоліо
-            </Link>
-          </div>
-        </div>
-      </div>
-
-      <div
-        aria-hidden="true"
-        className="hero-item hero-delay-4 absolute right-10 top-1/2 z-10 hidden -translate-y-1/2 flex-col items-center gap-3 text-[#eeeae5] lg:flex"
-      >
-        <span className="[writing-mode:vertical-rl] text-[10px] uppercase tracking-[0.3em]">
-          Гортайте
-        </span>
-        <span className="h-14 w-px bg-[#eeeae5]/60" />
       </div>
     </section>
   );

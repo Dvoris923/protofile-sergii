@@ -1,4 +1,4 @@
-import PageHero from '@/templates/PageHero';
+import { Hero } from '@/templates/Hero';
 import { Base } from '../templates/Base';
 import { HERO_DATA } from '@/data/heroes';
 
@@ -6,7 +6,7 @@ import { HERO_DATA } from '@/data/heroes';
 export default function HomePage() {
   return (
     <Base>
-      <PageHero config={HERO_DATA.home} />
+      <Hero config={HERO_DATA.home} />
     </Base>
   );
 }
