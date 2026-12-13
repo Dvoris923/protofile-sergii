@@ -31,7 +31,7 @@ export const HERO_DATA = {
     imageSrc: '/Hero_img.webp',
     imageAlt: 'Гірський пейзаж',
     imageClassName: 'object-cover object-top',
-    minHeightClassName: 'min-h-[560px]',
+    minHeightClassName: 'min-h-[320px]',
     overlayClassName: 'bg-gradient-to-b from-black/60 via-black/35 to-black/75',
     eyebrow: 'Портфоліо',
     titleBeforeAccent: 'Кадри, у яких живе ',
@@ -41,7 +41,7 @@ export const HERO_DATA = {
     imageSrc: '/Hero_img.webp',
     imageAlt: 'Гірський пейзаж',
     imageClassName: 'object-cover object-top',
-    minHeightClassName: 'min-h-[560px]',
+    minHeightClassName: 'min-h-[320px]',
     overlayClassName: 'bg-gradient-to-b from-black/60 via-black/35 to-black/75',
     eyebrow: 'Каталог',
     titleBeforeAccent: 'Фотокниги, які ',
@@ -52,7 +52,7 @@ export const HERO_DATA = {
     imageSrc: '/fotokniga.webp', // можете змінити на інше фото для портфоліо
     imageAlt: 'Гірський пейзаж',
     imageClassName: 'object-cover object-top',
-    minHeightClassName: 'min-h-[560px]',
+    minHeightClassName: 'min-h-[320px]',
     overlayClassName: 'bg-gradient-to-b from-black/60 via-black/35 to-black/75',
     eyebrow: 'Калькулятор',
     titleBeforeAccent: 'Порахуйте вартість ',
@@ -62,7 +62,7 @@ export const HERO_DATA = {
     imageSrc: '/fotokniga.webp', // можете змінити на інше фото для портфоліо
     imageAlt: 'Гірський пейзаж',
     imageClassName: 'object-cover object-top',
-    minHeightClassName: 'min-h-[560px]',
+    minHeightClassName: 'min-h-[320px]',
     overlayClassName: 'bg-gradient-to-b from-black/60 via-black/35 to-black/75',
     eyebrow: 'Подарунковий сертифікат',
     titleBeforeAccent: 'Подаруйте емоції, які ',
@@ -73,7 +73,7 @@ export const HERO_DATA = {
     imageSrc: '/fotokniga.webp', // можете змінити на інше фото для портфоліо
     imageAlt: 'Гірський пейзаж',
     imageClassName: 'object-cover object-top',
-    minHeightClassName: 'min-h-[560px]',
+    minHeightClassName: 'min-h-[320px]',
     overlayClassName: 'bg-gradient-to-b from-black/60 via-black/35 to-black/75',
     eyebrow: 'Відгуки',
     titleBeforeAccent: 'Враження після ',
@@ -83,7 +83,7 @@ export const HERO_DATA = {
     imageSrc: '/Hero_img.webp', // можете змінити на інше фото для портфоліо
     imageAlt: 'Гірський пейзаж',
     imageClassName: 'object-cover object-top',
-    minHeightClassName: 'min-h-[560px]',
+   minHeightClassName: 'min-h-[320px]',
     overlayClassName: 'bg-gradient-to-b from-black/60 via-black/35 to-black/75',
     eyebrow: 'Контакти',
     titleBeforeAccent: 'Давайте створимо щось ',

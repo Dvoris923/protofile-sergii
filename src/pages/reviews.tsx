@@ -10,6 +10,7 @@ export default function reviewsPage() {
       description={PAGE_DESCRIPTIONS.reviews}
     >
       <PageHero config={HERO_DATA.reviews} />
+      
     </Base>
   );
 }

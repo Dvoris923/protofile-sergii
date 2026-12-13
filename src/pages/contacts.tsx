@@ -1,6 +1,7 @@
 import PageHero from '@/templates/PageHero';
 import { HERO_DATA } from '@/data/heroes';
 import { PAGE_DESCRIPTIONS } from '@/data/descriptions';
+import { ContactsSection } from '@/templates/ContactsSection';
 import { Base } from '@/templates/Base';
 
 export default function contactsPage() {
@@ -10,6 +11,7 @@ export default function contactsPage() {
       description={PAGE_DESCRIPTIONS.contacts}
     >
       <PageHero config={HERO_DATA.contacts} />
+      <ContactsSection />
     </Base>
   );
 }

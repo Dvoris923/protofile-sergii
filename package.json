@@ -14,6 +14,7 @@
   "dependencies": {
     "@opennextjs/cloudflare": "1.14.0",
     "classnames": "^2.5.1",
+    "lucide-react": "^1.91.0",
     "next": "16.0.7",
     "react": "19.2.1",
     "react-dom": "19.2.1"
@@ -33,14 +34,14 @@
   },
   "private": true,
   "scripts": {
-  "build": "next build --webpack",
-  "build:cf": "opennextjs-cloudflare build",
-  "cf-typegen": "wrangler types --env-interface CloudflareEnv env.d.ts",
-  "check": "npm run build && tsc",
-  "deploy": "opennextjs-cloudflare build && opennextjs-cloudflare deploy",
-  "dev": "next dev",
-  "lint": "next lint",
-  "preview": "opennextjs-cloudflare build && opennextjs-cloudflare preview",
-  "start": "next start"
-}
+    "build": "next build --webpack",
+    "build:cf": "opennextjs-cloudflare build",
+    "cf-typegen": "wrangler types --env-interface CloudflareEnv env.d.ts",
+    "check": "npm run build && tsc",
+    "deploy": "opennextjs-cloudflare build && opennextjs-cloudflare deploy",
+    "dev": "next dev",
+    "lint": "next lint",
+    "preview": "opennextjs-cloudflare build && opennextjs-cloudflare preview",
+    "start": "next start"
+  }
 }
