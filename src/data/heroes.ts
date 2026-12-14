@@ -43,7 +43,7 @@ export const HERO_DATA = {
     imageClassName: 'object-cover object-top',
     minHeightClassName: 'min-h-[320px]',
     overlayClassName: 'bg-gradient-to-b from-black/60 via-black/35 to-black/75',
-    eyebrow: 'Каталог',
+    eyebrow: 'Aльбоми',
     titleBeforeAccent: 'Фотокниги, які ',
     titleAccent: 'хочеться ',
     titleAfterAccent: 'тримати в руках',

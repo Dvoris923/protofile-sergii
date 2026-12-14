@@ -1,304 +1,447 @@
 'use client';
 
-import React, { useState, useMemo } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { Cormorant_Garamond } from 'next/font/google';
+import { createClient } from '@supabase/supabase-js';
 
 const cormorant = Cormorant_Garamond({
   subsets: ['cyrillic', 'latin'],
   weight: ['400', '500', '600'],
 });
 
-export interface PortfolioItem {
+const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+
+const supabase =
+  supabaseUrl && supabaseAnonKey
+    ? createClient(supabaseUrl, supabaseAnonKey)
+    : null;
+
+type PortfolioCategory =
+  | 'Весілля та обряди'
+  | 'Персональні зйомки та події'
+  | 'Сімейні історії'
+  | 'Садочки'
+  | 'Школа';
+
+interface PortfolioItem {
   id: string;
   title: string;
-  category:
-    | 'Весілля та обряди'
-    | 'Персональні зйомки та події'
-    | 'Сімейні історії'
-    | 'Садочки'
-    | 'Школа';
-  gradeGroup?: '4 класи' | '9-11 класи';
+  category: PortfolioCategory;
   image: string;
+  isCover: boolean;
 }
 
-const MAIN_CATEGORIES = [
+interface PortfolioRow {
+  id: number;
+  title: string | null;
+  section: string | null;
+  category: string | null;
+  image_url: string | null;
+  is_cover: boolean | null;
+  created_at: string | null;
+}
+
+const MAIN_CATEGORIES: PortfolioCategory[] = [
   'Весілля та обряди',
   'Персональні зйомки та події',
   'Сімейні історії',
   'Садочки',
   'Школа',
-] as const;
+];
 
-const getDistributedColumns = (items: PortfolioItem[], columnCount: number) => {
-  const columns: PortfolioItem[][] = Array.from({ length: columnCount }, () => []);
-  items.forEach((item, index) => {
-    columns[index % columnCount].push(item);
-  });
-  return columns;
+const CATEGORY_DETAILS: Record<PortfolioCategory, string> = {
+  'Весілля та обряди': 'РАНОК · ЦЕРЕМОНІЯ · ПРОГУЛЯНКА',
+  'Персональні зйомки та події': 'ПОРТРЕТ · СТУДІЯ · ПРИРОДНЕ СВІТЛО',
+  'Сімейні історії': 'ВДОМА · НА ПРИРОДІ',
+  Садочки: 'ДИТЯЧІ СПОГАДИ · СВЯТА',
+  Школа: 'ВИПУСКНІ · ШКІЛЬНІ ІСТОРІЇ',
 };
 
-const PortfolioPhotoCard: React.FC<{ item: PortfolioItem; onClick: () => void }> = ({
-  item,
-  onClick,
-}) => {
-  const [isLoaded, setIsLoaded] = useState(false);
+function normalizeCategory(value: string): PortfolioCategory | null {
+  const category = value.toLowerCase().trim();
+
+  if (
+    category.includes('весіл') ||
+    category.includes('обряд') ||
+    category.includes('церемон')
+  ) {
+    return 'Весілля та обряди';
+  }
+
+  if (
+    category.includes('персональ') ||
+    category.includes('портрет') ||
+    category.includes('індивідуаль') ||
+    category.includes('студійн') ||
+    category.includes('поді')
+  ) {
+    return 'Персональні зйомки та події';
+  }
+
+  if (
+    category.includes('сімейн') ||
+    category.includes("сім'я") ||
+    category.includes('родин')
+  ) {
+    return 'Сімейні історії';
+  }
+
+  if (category.includes('садоч') || category.includes('садок')) {
+    return 'Садочки';
+  }
+
+  if (
+    category.includes('школ') ||
+    category.includes('випуск') ||
+    category.includes('4 клас') ||
+    category.includes('9-11')
+  ) {
+    return 'Школа';
+  }
+
+  return null;
+}
+
+const PortfolioPhotoCard: React.FC<{
+  item: PortfolioItem;
+  onClick: () => void;
+}> = ({ item, onClick }) => {
+  const [loaded, setLoaded] = useState(false);
+  const [error, setError] = useState(false);
 
   return (
-    <div
+    <button
+      type="button"
       onClick={onClick}
-      className="group relative overflow-hidden rounded-2xl bg-[#EFECE6] cursor-pointer break-inside-avoid mb-4 sm:mb-6"
+      aria-label={`Переглянути ${item.title}`}
+      className="group relative mb-4 block w-full overflow-hidden rounded-xl bg-[#e8e3d9] text-left sm:mb-6"
     >
-      {!isLoaded && <div className="w-full aspect-[3/4] bg-[#E8E3D9] animate-pulse" />}
-      <img
-        src={item.image}
-        alt={item.title}
-        loading="lazy"
-        decoding="async"
-        onLoad={() => setIsLoaded(true)}
-        className={`w-full h-auto object-cover rounded-2xl transition-transform duration-700 group-hover:scale-105 ${
-          isLoaded ? 'opacity-100 block' : 'opacity-0 absolute inset-0'
-        }`}
-      />
-      <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-end p-5 pointer-events-none rounded-2xl">
-        <span className="text-xs uppercase tracking-wider text-[#E5B85C] font-medium">
-          {item.gradeGroup ? `${item.category} • ${item.gradeGroup}` : item.category}
-        </span>
-      </div>
-    </div>
+      {!loaded && !error && (
+        <div className="aspect-[4/5] w-full animate-pulse bg-[#e8e3d9]" />
+      )}
+      {error ? (
+        <div className="flex aspect-[4/5] items-center justify-center text-sm text-[#78746c]">
+          Фото недоступне
+        </div>
+      ) : (
+        <img
+          src={item.image}
+          alt={item.title}
+          loading="lazy"
+          decoding="async"
+          onLoad={() => setLoaded(true)}
+          onError={() => setError(true)}
+          className={`block h-auto w-full object-cover transition-all duration-700 ease-out group-hover:scale-[1.04] ${
+            loaded ? 'opacity-100' : 'absolute inset-0 opacity-0'
+          }`}
+        />
+      )}
+    </button>
   );
 };
 
-export  const PortfoliosPhoto: React.FC<{ initialLocalItems?: PortfolioItem[] }> = ({
-  initialLocalItems = [],
-}) => {
-  const [activeCategory, setActiveCategory] = useState<(typeof MAIN_CATEGORIES)[number] | null>(
-    null
-  );
-  const [gradeGroup, setGradeGroup] = useState<'Всі класи' | '4 класи' | '9-11 класи'>('Всі класи');
-  const [selectedImage, setSelectedImage] = useState<PortfolioItem | null>(null);
+export const PortfoliosPhoto: React.FC = () => {
+  const [activeCategory, setActiveCategory] =
+    useState<PortfolioCategory | null>(null);
+  const [selectedImage, setSelectedImage] =
+    useState<PortfolioItem | null>(null);
+  const [dbItems, setDbItems] = useState<PortfolioItem[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
 
-  const allItems = useMemo(() => initialLocalItems, [initialLocalItems]);
+  useEffect(() => {
+    let cancelled = false;
 
-  const categoryStats = useMemo(() => {
-    return MAIN_CATEGORIES.map((cat) => {
-      const items = allItems.filter((item) => item.category === cat);
-      return {
-        title: cat,
-        count: items.length,
-        coverImage: items.length > 0 ? items[0].image : null,
-      };
-    });
-  }, [allItems]);
-
-  const filteredItems = useMemo(() => {
-    if (!activeCategory) return [];
-    return allItems.filter((item) => {
-      if (item.category !== activeCategory) return false;
-      if (activeCategory === 'Школа' && gradeGroup !== 'Всі класи') {
-        if (item.gradeGroup !== gradeGroup) return false;
+    async function fetchPortfolio() {
+      if (!supabase) {
+        setLoadError('Не налаштовано підключення до Supabase.');
+        setIsLoading(false);
+        return;
       }
-      return true;
-    });
-  }, [allItems, activeCategory, gradeGroup]);
+
+      try {
+        const { data, error } = await supabase
+          .from('portfolio')
+          .select(
+            'id, title, section, category, image_url, is_cover, created_at'
+          )
+          .eq('section', 'Портфоліо')
+          .not('image_url', 'is', null)
+          .order('is_cover', { ascending: false })
+          .order('created_at', { ascending: false });
+
+        if (error) throw error;
+        if (cancelled) return;
+
+        const formattedData: PortfolioItem[] = ((data || []) as PortfolioRow[])
+          .map((row) => {
+            const category = normalizeCategory(row.category || '');
+            const image = row.image_url?.trim();
+
+            if (!category || !image) return null;
+
+            return {
+              id: String(row.id),
+              title: row.title || `Фото ${row.id}`,
+              category,
+              image,
+              isCover: row.is_cover === true,
+            };
+          })
+          .filter((item): item is PortfolioItem => item !== null);
+
+        setDbItems(formattedData);
+      } catch (error) {
+        console.error('Помилка Supabase:', error);
+        if (!cancelled) {
+          setLoadError(
+            error instanceof Error
+              ? error.message
+              : 'Не вдалося завантажити фотографії.'
+          );
+        }
+      } finally {
+        if (!cancelled) setIsLoading(false);
+      }
+    }
+
+    void fetchPortfolio();
+
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const categoryStats = useMemo(
+    () =>
+      MAIN_CATEGORIES.map((category) => {
+        const items = dbItems.filter((item) => item.category === category);
+        const cover = items.find((item) => item.isCover) || items[0];
+
+        return {
+          title: category,
+          count: items.length,
+          coverImage: cover?.image || null,
+        };
+      }),
+    [dbItems]
+  );
+
+  const filteredItems = useMemo(
+    () =>
+      activeCategory
+        ? dbItems.filter((item) => item.category === activeCategory)
+        : [],
+    [dbItems, activeCategory]
+  );
+
+  useEffect(() => {
+    if (!selectedImage) return;
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setSelectedImage(null);
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [selectedImage]);
+
+  const renderCategoryCard = (
+    category: (typeof categoryStats)[number],
+    index: number
+  ) => {
+    const number = String(index + 1).padStart(2, '0');
+
+    return (
+      <button
+        key={category.title}
+        type="button"
+        onClick={() => setActiveCategory(category.title)}
+        className={`group relative isolate block aspect-[3/4] w-full overflow-hidden rounded-[22px] border border-[#d8d1c5]/70 bg-[#77766f] text-left shadow-[0_18px_45px_rgba(39,37,32,0.12)] transition-all duration-500 hover:-translate-y-1 hover:shadow-[0_24px_55px_rgba(39,37,32,0.2)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c6ad83] focus-visible:ring-offset-4 focus-visible:ring-offset-[#f4f1e9] sm:rounded-[24px] ${
+          index === 3
+            ? 'lg:col-span-4 lg:col-start-3'
+            : index === 4
+              ? 'lg:col-span-4 lg:col-start-7'
+              : 'lg:col-span-4'
+        }`} 
+      >
+        {category.coverImage && (
+          <img
+            src={category.coverImage}
+            alt={category.title}
+            loading="lazy"
+            decoding="async"
+            onError={(event) => {
+              event.currentTarget.style.display = 'none';
+            }}
+            className="absolute inset-0 z-0 h-full w-full object-cover transition-transform duration-1000 ease-out group-hover:scale-105"
+          />
+        )}
+
+        <div className="absolute inset-0 z-10 bg-[#242521]/[0.18] transition-colors duration-500 group-hover:bg-[#242521]/[0.08]" />
+        <div className="absolute inset-0 z-10 bg-gradient-to-t from-[#171916]/85 via-[#272923]/15 to-[#292b27]/10" />
+        <div className="absolute inset-0 z-10 ring-1 ring-inset ring-white/10 transition-all duration-500 group-hover:ring-white/30" />
+
+        <span className="absolute left-6 top-6 z-20 font-sans text-[10px] font-medium tracking-[0.28em] text-[#f3eee3]/90 sm:left-7 sm:top-7">
+          {number}
+        </span>
+
+        <span className="absolute right-6 top-6 z-20 flex h-11 w-11 items-center justify-center rounded-full border border-[#f3eee3]/55 bg-white/[0.04] text-[17px] font-light text-[#f8f5ee] backdrop-blur-[2px] transition-all duration-500 group-hover:rotate-45 group-hover:border-[#c9b28b] group-hover:bg-[#c9b28b] group-hover:text-[#252621] sm:right-7 sm:top-7 sm:h-12 sm:w-12">
+          ↗
+        </span>
+
+        <div className="absolute bottom-0 left-0 right-0 z-20 p-6 sm:p-7 lg:p-8">
+          <p className="mb-3 font-sans text-[8px] font-medium uppercase tracking-[0.24em] text-[#d7c6a5] sm:text-[9px]">
+            {CATEGORY_DETAILS[category.title]}
+          </p>
+          <h3
+            className={`${cormorant.className} max-w-[95%] text-[30px] font-normal leading-[1.02] tracking-[-0.025em] text-[#f8f5ee] sm:text-[34px] lg:text-[32px] xl:text-[36px]`}
+          >
+            {category.title}
+          </h3>
+          <div className="mt-4 h-px w-8 bg-[#c9b28b] transition-all duration-500 group-hover:w-16" />
+          <span className="sr-only">
+            {isLoading ? 'Завантаження' : `${category.count} фото`}
+          </span>
+        </div>
+      </button>
+    );
+  };
 
   return (
-    <section className="min-h-screen bg-[#F9F7F3] text-[#1C1B19] py-16 sm:py-24 px-4 sm:px-8">
-      <div className="max-w-6xl mx-auto">
+    <section className="min-h-screen bg-[#f4f1e9] px-5 pb-20 pt-20 text-[#252621] sm:px-8 sm:pb-24 sm:pt-20 lg:px-10 lg:pb-28 lg:pt-[88px]">
+      <div className="mx-auto w-full max-w-[1320px]">
         {!activeCategory ? (
-          <div>
-            <div className="mb-10 sm:mb-12">
-              <p className="text-[11px] uppercase tracking-[0.2em] text-[#78746C] font-medium mb-2">
-                ФОТОГРАФІЯ — ЦЕ ІСТОРІЯ
-              </p>
-              <div className="flex items-center gap-6">
-                <h2
-                  className={`${cormorant.className} text-5xl sm:text-6xl font-normal tracking-tight text-[#1C1B19]`}
-                >
-                  Портфоліо
-                </h2>
-                <div className="hidden sm:block h-[1px] bg-[#E2DDD5] w-64 mt-3" />
-              </div>
-              <p className="text-sm text-[#6E6A63] mt-3 max-w-xs leading-relaxed">
-                Виберіть категорію, щоб переглянути найкращі роботи
-              </p>
+          <>
+            {loadError && (
+              <p className="mb-5 text-sm text-red-600">{loadError}</p>
+            )}
+
+            <div className="grid grid-cols-1 items-start gap-5 sm:grid-cols-2 sm:gap-5 lg:grid-cols-12 lg:gap-x-[22px] lg:gap-y-6">
+              {categoryStats.map((category, index) =>
+                renderCategoryCard(category, index)
+              )}
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-5">
-              {categoryStats.map((cat, index) => {
-                const isFeatured = index === 0;
-                const isSchool = cat.title === 'Школа';
-
-                return (
-                  <div
-                    key={cat.title}
-                    onClick={() => {
-                      setActiveCategory(cat.title);
-                      setGradeGroup('Всі класи');
-                    }}
-                    className={`group relative overflow-hidden rounded-2xl cursor-pointer bg-[#2A2622] shadow-sm hover:shadow-xl transition-all duration-500 ${
-                      isFeatured
-                        ? 'md:row-span-2 h-[340px] md:h-[460px]'
-                        : 'h-[220px] md:h-[220px]'
-                    }`}
-                  >
-                    {cat.coverImage ? (
-                      <img
-                        src={cat.coverImage}
-                        alt={cat.title}
-                        className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
-                      />
-                    ) : (
-                      <div className="absolute inset-0 bg-gradient-to-br from-[#3A352F] to-[#1F1C18]" />
-                    )}
-
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/25 to-transparent transition-opacity duration-300" />
-
-                    {isSchool && (
-                      <div className="absolute top-4 right-4 z-10 bg-white/90 backdrop-blur-sm text-[#1C1B19] text-xs font-medium px-3 py-1 rounded-full shadow-sm">
-                        2 підкатегорії
-                      </div>
-                    )}
-
-                    <div className="absolute bottom-0 left-0 right-0 p-6 z-10 flex flex-col justify-end">
-                      <h3
-                        className={`${cormorant.className} ${
-                          isFeatured ? 'text-2xl sm:text-3xl' : 'text-xl sm:text-2xl'
-                        } text-white font-medium tracking-wide mb-1.5`}
-                      >
-                        {cat.title}
-                      </h3>
-
-                      <div className="flex items-center gap-1.5 text-xs sm:text-sm text-[#E5B85C] font-medium">
-                        <span>{cat.count} фото</span>
-                        {isSchool ? (
-                          <>
-                            <span className="text-white/60 mx-0.5">•</span>
-                            <span>обрати клас</span>
-                            <span className="transition-transform duration-300 group-hover:translate-y-0.5">
-                              ⌄
-                            </span>
-                          </>
-                        ) : (
-                          <span className="transition-transform duration-300 group-hover:translate-x-1">
-                            →
-                          </span>
-                        )}
-                      </div>
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          </div>
+            {!isLoading && !loadError && dbItems.length === 0 && (
+              <p className="mt-8 text-center text-sm text-[#78746c]">
+                У базі даних поки немає фотографій портфоліо.
+              </p>
+            )}
+          </>
         ) : (
-          <div>
+          <>
             <button
-              onClick={() => setActiveCategory(null)}
-              className="mb-8 inline-flex items-center gap-2 text-sm font-medium text-[#1C1B19] bg-white border border-[#E2DDD5] hover:bg-[#1C1B19] hover:text-white transition-colors px-5 py-2.5 rounded-full shadow-sm"
+              type="button"
+              onClick={() => {
+                setActiveCategory(null);
+                setSelectedImage(null);
+              }}
+              className="mb-8 inline-flex items-center gap-3 rounded-full border border-[#e2ddd5] bg-white px-5 py-2.5 text-sm font-medium text-[#1c1b19] shadow-sm transition-colors hover:bg-[#1c1b19] hover:text-white"
             >
-              <span>←</span> Назад до категорій
+              <span>←</span>
+              Назад до категорій
             </button>
 
-            <div className="text-center mb-10">
-              <p className="text-[11px] uppercase tracking-[0.2em] text-[#78746C] mb-2">
+            <div className="mb-10 text-center sm:mb-14">
+              <p className="mb-2 text-[10px] uppercase tracking-[0.22em] text-[#8b8275]">
                 КАТЕГОРІЯ ПОРТФОЛІО
               </p>
               <h2
-                className={`${cormorant.className} text-4xl sm:text-5xl font-normal text-[#1C1B19]`}
+                className={`${cormorant.className} text-4xl font-normal sm:text-5xl lg:text-6xl`}
               >
                 {activeCategory}
               </h2>
+              <p className="mt-3 text-sm text-[#777168]">
+                {filteredItems.length} фотографій
+              </p>
             </div>
 
-            {activeCategory === 'Школа' && (
-              <div className="flex justify-center gap-1.5 mb-10 bg-white border border-[#E2DDD5] rounded-full w-fit mx-auto p-1.5 shadow-sm">
-                {(['Всі класи', '4 класи', '9-11 класи'] as const).map((grade) => (
-                  <button
-                    key={grade}
-                    onClick={() => setGradeGroup(grade)}
-                    className={`px-5 sm:px-7 py-2 rounded-full text-xs sm:text-sm font-medium transition-all ${
-                      gradeGroup === grade
-                        ? 'bg-[#1C1B19] text-white shadow-sm'
-                        : 'text-[#6E6A63] hover:text-[#1C1B19]'
-                    }`}
-                  >
-                    {grade}
-                  </button>
-                ))}
+            {isLoading ? (
+              <div className="py-24 text-center text-sm text-[#78746c]">
+                Завантаження фотографій...
               </div>
-            )}
-
-            {filteredItems.length > 0 ? (
+            ) : loadError ? (
+              <div className="py-24 text-center text-sm text-red-600">
+                Помилка завантаження: {loadError}
+              </div>
+            ) : filteredItems.length > 0 ? (
               <>
-                <div className="hidden lg:grid grid-cols-3 gap-6 items-start">
-                  {getDistributedColumns(filteredItems, 3).map((colItems, colIndex) => (
-                    <div key={colIndex} className="flex flex-col">
-                      {colItems.map((item) => (
-                        <PortfolioPhotoCard
-                          key={item.id}
-                          item={item}
-                          onClick={() => setSelectedImage(item)}
-                        />
-                      ))}
+                <div className="hidden items-start gap-6 lg:grid lg:grid-cols-3">
+                  {[0, 1, 2].map((columnIndex) => (
+                    <div key={columnIndex} className="min-w-0">
+                      {filteredItems
+                        .filter((_, index) => index % 3 === columnIndex)
+                        .map((item) => (
+                          <PortfolioPhotoCard
+                            key={item.id}
+                            item={item}
+                            onClick={() => setSelectedImage(item)}
+                          />
+                        ))}
                     </div>
                   ))}
                 </div>
 
-                <div className="grid lg:hidden grid-cols-2 gap-4 items-start">
-                  {getDistributedColumns(filteredItems, 2).map((colItems, colIndex) => (
-                    <div key={colIndex} className="flex flex-col">
-                      {colItems.map((item) => (
-                        <PortfolioPhotoCard
-                          key={item.id}
-                          item={item}
-                          onClick={() => setSelectedImage(item)}
-                        />
-                      ))}
+                <div className="grid grid-cols-2 items-start gap-3 lg:hidden sm:gap-5">
+                  {[0, 1].map((columnIndex) => (
+                    <div key={columnIndex} className="min-w-0">
+                      {filteredItems
+                        .filter((_, index) => index % 2 === columnIndex)
+                        .map((item) => (
+                          <PortfolioPhotoCard
+                            key={item.id}
+                            item={item}
+                            onClick={() => setSelectedImage(item)}
+                          />
+                        ))}
                     </div>
                   ))}
                 </div>
               </>
             ) : (
-              <div className="text-center py-20 text-[#78746C]">
+              <div className="py-24 text-center text-[#78746c]">
                 У цій категорії поки немає робіт.
               </div>
             )}
-          </div>
+          </>
         )}
       </div>
 
-      {/* Модальне вікно перегляду (Lightbox) */}
       {selectedImage && (
         <div
-          className="fixed inset-0 z-50 bg-black/90 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6 transition-opacity duration-200"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Перегляд фотографії"
+          className="fixed inset-0 z-[100] flex items-center justify-center bg-black/95 p-3 backdrop-blur-md sm:p-6"
           onClick={() => setSelectedImage(null)}
         >
-          <div
-            className="relative max-w-5xl max-h-[90vh] transition-transform duration-200"
-            onClick={(e) => e.stopPropagation()}
+          <button
+            type="button"
+            onClick={() => setSelectedImage(null)}
+            aria-label="Закрити фотографію"
+            className="absolute right-5 top-5 z-10 flex h-11 w-11 items-center justify-center rounded-full border border-white/20 bg-white/10 text-xl text-white transition-colors hover:bg-white/20"
           >
-            <button
-              onClick={() => setSelectedImage(null)}
-              aria-label="Закрити"
-              className="absolute -top-10 right-0 text-white/80 hover:text-white text-xl px-2 py-1"
-            >
-              ✕
-            </button>
+            ✕
+          </button>
+          <div
+            className="flex max-h-[90vh] max-w-6xl flex-col items-center"
+            onClick={(event) => event.stopPropagation()}
+          >
             <img
               src={selectedImage.image}
               alt={selectedImage.title}
-              className="max-h-[82vh] w-auto object-contain rounded-xl shadow-2xl"
+              className="max-h-[82vh] max-w-full rounded-xl object-contain shadow-2xl"
             />
-            <div className="mt-3 text-center">
-              <span className="text-xs uppercase tracking-widest text-[#E5B85C] font-medium">
-                {selectedImage.gradeGroup
-                  ? `${selectedImage.category} • ${selectedImage.gradeGroup}`
-                  : selectedImage.category}
-              </span>
-            </div>
+            <p className="mt-4 text-center text-xs uppercase tracking-[0.18em] text-white/80">
+              {selectedImage.category}
+            </p>
           </div>
         </div>
       )}
     </section>
   );
 };
+
+export default PortfoliosPhoto;
