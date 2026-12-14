@@ -1,5 +1,6 @@
 import type { AppProps } from 'next/app';
 import { Manrope, Cormorant_Garamond } from 'next/font/google';
+import Head from 'next/head';
 
 import '../styles/global.css';
 import '@/styles/hero-animations.css';
@@ -19,9 +20,14 @@ const cormorant = Cormorant_Garamond({
 });
 
 const MyApp = ({ Component, pageProps }: AppProps) => (
-  <main className={`${manrope.className} ${cormorant.variable}`}>
-    <Component {...pageProps} />
-  </main>
+  <>
+    <Head>
+  <link rel="icon" href="/favicon.ico" />
+</Head>
+    <main className={`${manrope.className} ${cormorant.variable}`}>
+      <Component {...pageProps} />
+    </main>
+  </>
 );
 
 export default MyApp;
